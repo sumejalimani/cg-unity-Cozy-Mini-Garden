@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 2353321424308419617}
   - component: {fileID: 8368554478949785175}
   - component: {fileID: 3236329354229397742}
+  - component: {fileID: 483074431771307457}
+  - component: {fileID: 4211610919934359494}
   m_Layer: 0
   m_Name: Plant
   m_TagString: Untagged
@@ -90,3 +92,46 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!136 &483074431771307457
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4663711332892748581}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.49999997
+  m_Height: 1.9999999
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &4211610919934359494
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4663711332892748581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 317de00361e50ba47b2be8ac7e2a3761, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GardenPlant
+  growSpeed: 0.05
+  thirstSpeed: 0.04
+  healthyColor: {r: 0.3, g: 0.69, b: 0.31, a: 1}
+  thirstyColor: {r: 0.55, g: 0.45, b: 0.25, a: 1}
+  bloomColor: {r: 0.95, g: 0.4, b: 0.6, a: 1}
+  flower: {fileID: 0}
+  water: 0.6
+  growth: 0
