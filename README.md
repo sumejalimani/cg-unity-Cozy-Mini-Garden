@@ -3,8 +3,8 @@
 An interactive 3D miniature terrarium garden built in **Unity 6 (6000.6.6f1, URP 17.6.0)** for the Computer Graphics course project.
 
 ## Team Members
-- **Member 1:** `<Full Name>` — Student ID: `<ID>`
-- **Member 2:** `<Full Name>` — Student ID: `<ID>`
+- **Member 1:** `Sumeja Limani` — Student ID: `1008245`
+- **Member 2:** `Anesa Salihi` — Student ID: `1008179`
 
 **Deadline:** December 25, 2026 (23:59)
 
