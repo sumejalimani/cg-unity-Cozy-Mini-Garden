@@ -530,7 +530,7 @@ public static class CozyGardenSetup
             psObj.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
     }
 
-    // Creates a glowing golden firefly orbiting along a curved cubic Bezier path via FireflyPath.
+    // Creates a realistic miniature glowing firefly with head, thorax, pulsing tail, antennae, and fluttering wings along a Bezier curve.
     private static void CreateBezierFirefly(Transform parent, Material coreMat, Material glowParticleMat)
     {
         GameObject pathRoot = new GameObject("BezierFireflyPath");
@@ -541,36 +541,111 @@ public static class CozyGardenSetup
         Transform p2 = CreateControlPoint("P2", pathRoot.transform, new Vector3(2.2f, 2.2f, -1.6f));
         Transform p3 = CreateControlPoint("P3", pathRoot.transform, new Vector3(3.4f, 1.4f, 0.9f));
 
-        GameObject firefly = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        firefly.name = "BezierFirefly";
+        Material bodyMat = GetOrCreateUrpLitMaterial("FireflyBody.mat", new Color(0.14f, 0.10f, 0.07f), 0.35f);
+        Material wingMat = GetOrCreateShaderMaterial("FireflyWing.mat", "CozyGarden/GlassFresnel", "Universal Render Pipeline/Lit");
+        if (wingMat.HasProperty("_BaseColor")) wingMat.SetColor("_BaseColor", new Color(0.95f, 0.98f, 0.85f, 0.38f));
+        if (wingMat.HasProperty("_RimColor")) wingMat.SetColor("_RimColor", new Color(1.0f, 0.96f, 0.65f, 0.85f));
+        EditorUtility.SetDirty(wingMat);
+
+        GameObject firefly = new GameObject("BezierFirefly");
         firefly.transform.SetParent(pathRoot.transform);
         firefly.transform.position = p0.position;
-        firefly.transform.localScale = Vector3.one * 0.16f;
-        firefly.GetComponent<Renderer>().sharedMaterial = coreMat;
-        Object.DestroyImmediate(firefly.GetComponent<Collider>());
 
+        // Thorax (center dark body)
+        GameObject thorax = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        thorax.name = "Thorax";
+        thorax.transform.SetParent(firefly.transform, false);
+        thorax.transform.localPosition = Vector3.zero;
+        thorax.transform.localScale = new Vector3(0.11f, 0.09f, 0.14f);
+        thorax.GetComponent<Renderer>().sharedMaterial = bodyMat;
+        Object.DestroyImmediate(thorax.GetComponent<Collider>());
+
+        // Head
+        GameObject head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        head.name = "Head";
+        head.transform.SetParent(firefly.transform, false);
+        head.transform.localPosition = new Vector3(0f, 0.01f, 0.09f);
+        head.transform.localScale = new Vector3(0.08f, 0.075f, 0.08f);
+        head.GetComponent<Renderer>().sharedMaterial = bodyMat;
+        Object.DestroyImmediate(head.GetComponent<Collider>());
+
+        // Tiny glowing yellow-green abdomen (tail)
+        GameObject tail = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        tail.name = "GlowingTail";
+        tail.transform.SetParent(firefly.transform, false);
+        tail.transform.localPosition = new Vector3(0f, -0.01f, -0.12f);
+        tail.transform.localScale = new Vector3(0.10f, 0.09f, 0.16f);
+        tail.GetComponent<Renderer>().sharedMaterial = coreMat;
+        Object.DestroyImmediate(tail.GetComponent<Collider>());
+
+        // Two tiny antennae
+        for (int a = 0; a < 2; a++)
+        {
+            float side = a == 0 ? -1f : 1f;
+            GameObject antenna = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            antenna.name = $"Antenna_{a + 1}";
+            antenna.transform.SetParent(head.transform, false);
+            antenna.transform.localPosition = new Vector3(side * 0.25f, 0.35f, 0.45f);
+            antenna.transform.localRotation = Quaternion.Euler(55f, side * 18f, 0f);
+            antenna.transform.localScale = new Vector3(0.08f, 0.50f, 0.08f);
+            antenna.GetComponent<Renderer>().sharedMaterial = bodyMat;
+            Object.DestroyImmediate(antenna.GetComponent<Collider>());
+        }
+
+        // Translucent fluttering wings
+        GameObject leftWingPivot = new GameObject("LeftWingPivot");
+        leftWingPivot.transform.SetParent(firefly.transform, false);
+        leftWingPivot.transform.localPosition = new Vector3(-0.04f, 0.04f, 0.01f);
+        GameObject leftWing = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        leftWing.name = "LeftWing";
+        leftWing.transform.SetParent(leftWingPivot.transform, false);
+        leftWing.transform.localPosition = new Vector3(-0.14f, 0.01f, -0.05f);
+        leftWing.transform.localRotation = Quaternion.Euler(8f, 22f, 8f);
+        leftWing.transform.localScale = new Vector3(0.28f, 0.012f, 0.11f);
+        leftWing.GetComponent<Renderer>().sharedMaterial = wingMat;
+        Object.DestroyImmediate(leftWing.GetComponent<Collider>());
+
+        GameObject rightWingPivot = new GameObject("RightWingPivot");
+        rightWingPivot.transform.SetParent(firefly.transform, false);
+        rightWingPivot.transform.localPosition = new Vector3(0.04f, 0.04f, 0.01f);
+        GameObject rightWing = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        rightWing.name = "RightWing";
+        rightWing.transform.SetParent(rightWingPivot.transform, false);
+        rightWing.transform.localPosition = new Vector3(0.14f, 0.01f, -0.05f);
+        rightWing.transform.localRotation = Quaternion.Euler(8f, -22f, -8f);
+        rightWing.transform.localScale = new Vector3(0.28f, 0.012f, 0.11f);
+        rightWing.GetComponent<Renderer>().sharedMaterial = wingMat;
+        Object.DestroyImmediate(rightWing.GetComponent<Collider>());
+
+        // Warm soft glow light on the tail
         GameObject lightObj = new GameObject("FireflyGlowLight");
-        lightObj.transform.SetParent(firefly.transform);
+        lightObj.transform.SetParent(tail.transform, false);
         lightObj.transform.localPosition = Vector3.zero;
         Light glow = lightObj.AddComponent<Light>();
         glow.type = LightType.Point;
-        glow.color = new Color(1f, 0.92f, 0.35f);
-        glow.intensity = 2.0f;
-        glow.range = 3.5f;
+        glow.color = new Color(1f, 0.94f, 0.35f);
+        glow.intensity = 1.6f;
+        glow.range = 3.0f;
 
+        FireflyWingFlap wingFlap = firefly.AddComponent<FireflyWingFlap>();
+        wingFlap.leftWing = leftWingPivot.transform;
+        wingFlap.rightWing = rightWingPivot.transform;
+        wingFlap.glowLight = glow;
+
+        // Subtle warm sparkle trail
         GameObject trailObj = new GameObject("FireflySparkles");
-        trailObj.transform.SetParent(firefly.transform);
+        trailObj.transform.SetParent(tail.transform, false);
         trailObj.transform.localPosition = Vector3.zero;
         ParticleSystem trail = trailObj.AddComponent<ParticleSystem>();
         trailObj.GetComponent<ParticleSystemRenderer>().sharedMaterial = glowParticleMat;
         var main = trail.main;
-        main.startColor = new Color(1f, 0.95f, 0.45f, 0.9f);
-        main.startSize = 0.08f;
-        main.startLifetime = 0.8f;
-        main.startSpeed = 0.08f;
+        main.startColor = new Color(1f, 0.95f, 0.45f, 0.85f);
+        main.startSize = 0.055f;
+        main.startLifetime = 0.65f;
+        main.startSpeed = 0.05f;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         var emission = trail.emission;
-        emission.rateOverTime = 14f;
+        emission.rateOverTime = 10f;
 
         FireflyPath path = firefly.AddComponent<FireflyPath>();
         path.p0 = p0;
@@ -863,7 +938,7 @@ public static class CozyGardenSetup
             gardener = (GameObject)PrefabUtility.InstantiatePrefab(charPrefab);
             gardener.name = "Gardener";
             gardener.transform.SetParent(parent);
-            gardener.transform.position = new Vector3(0.0f, 0.04f, -0.15f);
+            gardener.transform.position = new Vector3(0.0f, 0.36f, -0.15f);
             gardener.transform.localScale = Vector3.one * 0.96f;
             usedHumanoid = true;
 
@@ -904,9 +979,10 @@ public static class CozyGardenSetup
         GardenerPlayerController playerCtrl = gardener.AddComponent<GardenerPlayerController>();
         playerCtrl.animator = gardener.GetComponent<Animator>();
         playerCtrl.waterDroplets = droplets;
-        playerCtrl.floorHeight = 0.04f;
+        playerCtrl.fallbackFloorHeight = 0.12f;
+        playerCtrl.footOffset = 0.02f;
         playerCtrl.moveSpeed = 2.0f;
-        playerCtrl.waterRange = 1.4f;
+        playerCtrl.waterRange = 1.6f;
         playerCtrl.waterDuration = 2.5f;
 
         return usedHumanoid;
@@ -1096,7 +1172,7 @@ public static class CozyGardenSetup
         return controller;
     }
 
-    // Creates a simple keyframe AnimationClip for Water or Wave actions.
+    // Creates a neutral AnimationClip for Water or Wave; actual arm posing is driven cleanly on humanoid bones in LateUpdate.
     private static AnimationClip CreateOrReplaceKeyframeClip(string assetPath, bool isWave)
     {
         AnimationClip oldClip = AssetDatabase.LoadAssetAtPath<AnimationClip>(assetPath);
@@ -1104,28 +1180,7 @@ public static class CozyGardenSetup
             AssetDatabase.DeleteAsset(assetPath);
 
         AnimationClip clip = new AnimationClip { name = isWave ? "GardenerWave" : "GardenerWater" };
-        if (isWave)
-        {
-            AnimationCurve tilt = new AnimationCurve(
-                new Keyframe(0.0f, 0f),
-                new Keyframe(0.25f, -12f),
-                new Keyframe(0.50f, 12f),
-                new Keyframe(0.75f, -12f),
-                new Keyframe(1.0f, 0f)
-            );
-            clip.SetCurve("", typeof(Transform), "localEulerAnglesRaw.z", tilt);
-        }
-        else
-        {
-            AnimationCurve bow = new AnimationCurve(
-                new Keyframe(0.0f, 0f),
-                new Keyframe(0.4f, 14f),
-                new Keyframe(2.4f, 14f),
-                new Keyframe(2.9f, 0f)
-            );
-            clip.SetCurve("", typeof(Transform), "localEulerAnglesRaw.x", bow);
-        }
-
+        // Keep the root transform completely upright so the character never tilts or dives.
         AssetDatabase.CreateAsset(clip, assetPath);
         return clip;
     }
